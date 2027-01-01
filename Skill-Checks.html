@@ -1,0 +1,97 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>SFRPG | Skill checks</title>
+<style>body{font:16px/1.5 system-ui;margin:auto;max-width:900px;padding:3%;background:#eff4f6;color:#18334a}h1,h3{line-height:1.2}small,a{color:#086863}article,section{background:white;padding:16px;margin:14px 0;border-radius:10px;break-inside:avoid}input,select{font:inherit;padding:6px;max-width:90%}input{width:5em}p{margin:8px 0}b{display:inline-block;min-width:155px}button{padding:9px} @media print{section,nav{display:none}}</style>
+<small>STARFINDER 1E / GM REFERENCE &nbsp; • &nbsp; PLAYTEST 0.1.5</small>
+<h1>Skill checks by degree</h1>
+<p>Keep 1e ranks, modifiers, trained restrictions, DCs, equipment, time and action costs. For opposed checks use the opposing total and settle ties by 1e first. Use the printed procedure when there is no DC. Resolve each observer separately.</p>
+<p>Beat the DC by 10 for critical success. Meet it for success. Miss by 10 or more for critical failure. A rolled 20 improves one step and a rolled 1 worsens one. Leave the die blank for Take 10 or Take 20 when permitted.</p>
+<p>Use the displayed outcome once. Replace overlapping margin effects. Keep unrelated costs and defenses. Repeated outcomes are intentional. Keep misleading answers secret.</p>
+<details><summary>Conversion notes and sources</summary>These playtest rules use custom outcomes. Some degrees intentionally share a result. <a href="https://roll20.net/compendium/starfinder/Table%205-1%20Skill%20Summary">1e skill table</a> · <a href="https://www.narrative.sh/compendium/starfinder-2e/skill/skill-key-attribute-rules-player-core">2e skill actions</a> · <a href="https://www.narrative.sh/compendium/starfinder-2e/action/hack">Hack</a> · <a href="https://www.narrative.sh/compendium/starfinder-2e/action/balance">Balance</a></details>
+<section><h3>Try a check</h3><select id="pick"></select><p><label>Total <input id="t" type=number value=30></label> <label>DC <input id="c" type=number value=20></label> <label>Natural die <input id="n" type=number min=1 max=20 value=16></label></p><div id="out"></div></section>
+<nav>Browse <select id="filterSkill"><option value="">All skills</option></select> <button onclick="print()">Print</button></nav><main></main>
+<script>
+const names=['Critical success','Success','Failure','Critical failure'];
+function degree(total,dc,die){
+ const m=total-dc;
+ return Math.min(3,Math.max(0,(m>=10?0:m>=0?1:m<=-10?3:2)+(die===1?1:die===20?-1:0)))
+}
+function parse(raw){
+ return raw.trim().split('\n').map(line=>{
+ let [skill,action,source,...o]=line.split('|');
+ if(o[0]==='K')o=['Answer the question and give an extra fact or follow-up.','Give an accurate answer.','No reliable answer.','Give a plausible wrong answer privately.'];
+ if(o[0]==='=')o[0]=o[1];
+ if(o[3]==='=')o[3]=o[2];
+ return {skill,action,source,o}
+ })
+}
+function card(a,d){
+ return '<h3>'+a.skill+' · '+a.action+'</h3>'+(a.source==='hack'?'<p><strong>Choose one task</strong> · Gain system access, obtain root access, manipulate a module, detect a fake module, or destroy or repair a system module.</p><p>Apply the access result to the chosen task only. Use its own DC and prerequisites.</p>':'')+a.o.map((s,i)=>'<p '+(i===d?'style="border-left:4px solid #259e97;padding:8px;background:#259e9720"':'')+'><b>'+(i===d?'→ ':'')+names[i]+'</b> '+s+'</p>').join('')
+}
+const rows=parse(`
+Acrobatics|Balance|balance|Move at full speed.|Move at half speed.|Remain stationary.|Fall and end your turn.
+Acrobatics|Tumble|tumble-through|Move past the threat without provoking.|Move past the threat without provoking half speed.|Stop in front of threat.|Stop in front of threat provoking attack.
+Acrobatics|Fly|maneuver-in-flight|Complete the maneuver.|Complete the maneuver.|Lose the maneuver.|Lose control and fall.
+Acrobatics|Escape|escape|Escape and move up to 5 ft. if free to move.|Break free.|Remain restrained.|Remain restrained gain Helpless status.
+Athletics|Climb|climb|Climb gain extra 5ft.|Climb the normal distance.|Make no progress.|Fall unless secured.
+Athletics|Swim|swim|Double gain extra 5ft.|Swim the normal distance.|Make no progress.|Gain Shaken status.
+Athletics|Jump|long-jump|Clear the intended distance.|Clear the intended distance.|Fail to clear intended distance.|Fall prone.
+Bluff|Lie|lie|Believes you and will go out of their way to please you.|The listener believes you.|They doubt you’re telling the truth.|They obviously know you are lying.
+Bluff|Feint|feint|Success and the target is staggered their next turn.|Success.|Fail.|You are flat-footed against the target until your next turn.
+Bluff|Create a diversion|create-a-diversion|You can attempt to hide with a bonus.|You can attempt to hide.|No opening to hide.|No opening to hide and you are flat footed.
+Computers|Hack|hack|Gain access without a trace. Count two successes if tracking progress.|Gain access or one success.|No access. Check for defenses triggered by failure.|Trigger special defenses or lock out this hacker for one hour.
+Computers|Access information|access-infosphere|Information found, plus extra details if available.|Basic information found, or lack of information is known.|Nothing found.|Find convincing false information.
+Computers|Disable countermeasure|disable-a-device|Countermeasure disabled without a trace. Counts as two successes if needed.|Disable it or gain one success.|No progress.|Trigger the countermeasure.
+Computers|Create or detect forgery|custom|Would pass the highest scrutiny, fully detect a forgery.|Would pass most scrutiny, can detect most forgeries.|Easy to detect, cannot detect a forgery.|You are found out attempting to create or detect the forgery.
+Culture|Decipher writing|decipher-writing|Understand the full meaning and pick up on subtle hints.|Understand the main point.|Unable to decipher the writing.|Misinterpret a key passage.
+Culture|Recall customs|recall-knowledge|Accurate answer, plus an extra fact or a chance to ask a follow-up.|Accurate answer.|No reliable answer.|Convincing but incorrect answer. Give it privately.
+Diplomacy|Change attitude|make-an-impression|They love you.|They are amicable to you.|No change.|They are hostile toward you.
+Diplomacy|Gather information|gather-information|Find a lead, plus an extra clue.|Find a lead.|No useful lead.|Find misleading information.
+Diplomacy|Request|request|They agree without conditions.|They agree, but may set conditions.|They decline but may suggest terms.|They refuse and their attitude worsens one step.
+Disguise|Change appearance|impersonate|Anyone would accept the disguise.|Disguise is accepted.|Disguise fails.|You are busted.
+Engineering|Disable device|disable-a-device|Disable the device and leave it ready to reset. Counts as two successes if needed.|Disable it or gain one success.|No progress.|Trigger the device.
+Engineering|Repair item|repair|Success plus additional 1d4 HP.|HP restoration successful.|No repair, item takes 1d4 damage.|Item becomes unrepairable.
+Engineering|Arm explosives|1e|Success and the device does extra damage.|Armed.|Failed to arm.|Device is triggered.
+Engineering|Craft item|craft|Crafted items is exceptional quality.|Crafting is a success.|Crafting failed.|Materials are destroyed.
+Intimidate|Demoralize|demoralize|The target is Shaken and Helpless.|The target is Shaken.|No effect.|You are Shaken.
+Intimidate|Bully|coerce|Gains full cooperation.|Gain limited cooperation.|No cooperation.|Becomes hostile.
+Life Science|Identify living creature|recall-knowledge|Accurate answer, plus an extra fact or a chance to ask a follow-up.|Accurate answer.|No reliable answer.|Convincing but incorrect answer. Give it privately.
+Life Science|Recall biology|recall-knowledge|Accurate answer, plus an extra fact or a chance to ask a follow-up.|Accurate answer.|No reliable answer.|Convincing but incorrect answer. Give it privately.
+Medicine|First aid|administer-first-aid|Stabilize the patient or stop bleeding as applicable, gains 1d4 HP.|Stabilize the patient or stop bleeding as applicable.|Patient remains unchanged.|Does 1 point of damage.
+Medicine|Treat deadly wounds|treat-wounds|Restores HP plus 1d4 HP.|Restores HP.|No healing.|Deal 1d4 damage.
+Medicine|Treat disease|treat-disease|+8 bonus to saving throw against disease.|+4 bonus to saving throw against disease.|No benefit.|-4 bonus to saving throw.
+Medicine|Treat poison|treat-poison|+8 bonus to saving throw against poison.|+4 bonus to saving throw against poison.|No benefit.|-4 bonus to saving throw.
+Medicine|Long-term care|1e|+4 Con bonus.|+2 Con bonus.|No bonus.|-2 Con bonus.
+Mysticism|Identify magic item|identify-magic|Identify every property you can detect, including curses.|Identify what the item does and how to use it.|Properties remain unknown.|Misidentify the item's function.
+Mysticism|Identify spell|recall-knowledge|Accurate answer, plus an extra fact or a chance to ask a follow-up.|Accurate answer.|No reliable answer.|Convincing but incorrect answer. Give it privately.
+Mysticism|Disable magic device|disable-a-device|Device disabled. Can be reset if the device allows it.|Suppress or disable the device.|No progress.|Trigger its magical effect.
+Mysticism|Recall mystical lore|recall-knowledge|Accurate answer, plus an extra fact or a chance to ask a follow-up.|Accurate answer.|No reliable answer.|Convincing but incorrect answer. Give it privately.
+Perception|Notice or search|seek|Pinpoint the subject if your senses allow.|Detect what your senses allow.|Notice nothing new.|Notice nothing new.
+Perception|Read lips|1e|Understand the visible words in a language you know.|Understand the visible words in a language you know.|Unable to make out the message.|Unable to make out the message.
+Physical Science|Identify material|recall-knowledge|Accurate answer, plus an extra fact or a chance to ask a follow-up.|Accurate answer.|No reliable answer.|Convincing but incorrect answer. Give it privately.
+Physical Science|Recall physics or astronomy|recall-knowledge|Accurate answer, plus an extra fact or a chance to ask a follow-up.|Accurate answer.|No reliable answer.|Convincing but incorrect answer. Give it privately.
+Piloting|Pilot vehicle|drive|Success plus bonus on next check.|Success.|Failed maneuver.|Failed maneuver and loss of control.
+Piloting|Perform stunt|stunt|Execute the stunt bonus to next stunt.|Execute the stunt.|The stunt fails.|Resolve its listed severe failure.
+Piloting|Navigate|navigate|Find a shorter or safer route if one exists.|Stay on course.|Lose time correcting course.|Travel in the wrong direction.
+Piloting|Starship maneuver|1e|Success.|Success.|Failure.|Failure.
+Profession|Earn a living|earn-income|Earn a good living.|Earn a living.|Barely earn credits.|Get fired.
+Profession|Recall occupational knowledge|recall-knowledge|Accurate answer, plus an extra fact or a chance to ask a follow-up.|Accurate answer.|No reliable answer.|Convincing but incorrect answer. Give it privately.
+Sense Motive|Discern intent|sense-motive|Recognize their true intent and any signs of mental influence.|Recognize unusual behavior.|Read no clear motive.|Draw the wrong conclusion.
+Sense Motive|Detect deception|sense-motive|Recognize the lie and likely motive.|Recognize the lie.|No sign of a lie.|You believe the lie.
+Sleight of Hand|Palm object|palm-an-object|Pocket the item unnoticed.|Pocket the item unnoticed.|Observers may notice the attempt.|Observers definitely notice the attempt.
+Sleight of Hand|Pick pockets|steal|Take the item unnoticed.|Take the item unnoticed.|Fail to take the item.|The target notices the attempt.
+Sleight of Hand|Hide object|conceal-an-object|The object escapes inspection handily.|The object escapes inspection.|The observer might spot it.|The observer spots it.
+Stealth|Hide|hide|Become hidden from this observer no matter the circumstance.|Become hidden from this observer if cover permits.|The observer still sees you.|The observer still sees you and you are Shaken.
+Stealth|Move silently|sneak|Move silently.|Move silently.|Location detected|You are spotted.
+Stealth|Snipe|1e|Keep your firing position concealed indefinitely.|Keep your firing position concealed.|Reveal your position.|Reveal your position and become Shaken.
+Survival|Follow tracks|track|Follow the trail at full speed.|Follow at normal tracking speed.|Lose the trail temporarily.|Follow a false trail.
+Survival|Live off the land|subsist|Support another person or improve provisions.|Find basic food and shelter.|Not enough supplies.|Find inadequate supplies and become fatigued.
+Survival|Orienteering|sense-direction|Know your exact heading.|Get your bearings.|Unsure of direction.|Head in the wrong direction.
+Survival|Endure weather|1e|Double protection bonus.|Apply protection bonus.|No added protection.|Become Shaken until next check, or removed from weather.
+Survival|Handle animal|command-an-animal|Animal obeys requiring no further checks.|Animal obeys a valid command.|It ignores you.|It misunderstands or becomes hostile.
+`);
+const el=id=>document.getElementById(id);
+rows.forEach((a,i)=>el('pick').add(new Option(a.skill+' · '+a.action,i)));
+new Set(rows.map(a=>a.skill)).forEach(s=>el('filterSkill').add(new Option(s,s)));
+function render(){el('out').innerHTML=['t','c','n'].every(k=>el(k).checkValidity())&&el('t').value&&el('c').value?card(rows[el('pick').value],degree(+el('t').value,+el('c').value,+el('n').value)):'Check the values.'}
+function list(){document.querySelector('main').innerHTML=rows.filter(a=>!el('filterSkill').value||el('filterSkill').value===a.skill).map(a=>'<article>'+card(a,-1)+'</article>').join('')}
+document.querySelector('section').oninput=render;el('filterSkill').onchange=list;render();list();
+</script>

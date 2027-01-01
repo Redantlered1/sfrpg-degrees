@@ -1,0 +1,30 @@
+{
+  "id": "sfrpg-degrees",
+  "title": "SFRPG Enhanced Skill Checks",
+  "version": "0.1.5",
+  "compatibility": {
+    "minimum": "14",
+    "verified": "14",
+    "maximum": "14"
+  },
+  "relationships": {
+    "systems": [
+      {
+        "id": "sfrpg",
+        "type": "system"
+      }
+    ]
+  },
+  "esmodules": [
+    "main.js"
+  ],
+  "description": "Preview four degrees of success for Starfinder skill checks and share selected outcomes with players.",
+  "url": "https://github.com/Redantlered1/sfrpg-degrees",
+  "manifest": "https://raw.githubusercontent.com/Redantlered1/sfrpg-degrees/main/module.json",
+  "download": "https://raw.githubusercontent.com/Redantlered1/sfrpg-degrees/main/dist/sfrpg-degrees-0.1.5.zip",
+  "authors": [
+    {
+      "name": "Redantlered1"
+    }
+  ]
+}
